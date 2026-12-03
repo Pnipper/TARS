@@ -122,8 +122,12 @@ The tests cover the sentence chunker, the command parser, the router's privacy i
 
 ## Notes & limits
 - **Pitch** works by resampling, with the TTS speed compensated so tempo matches the speed slider. Large shifts sound slightly synthetic.
-- **CPU temperature** comes from psutil and is only available on Linux. Windows and macOS show `--` until the Phase 2 DIAG plugin adds LibreHardwareMonitor / powermetrics.
+- **CPU temperature** comes from psutil and is only available on Linux. Windows and macOS show `--` until the Phase 3 Diagnostics module adds LibreHardwareMonitor / powermetrics.
 - **Wake word accuracy**: the default "Hey TARS" check runs Whisper on each thing you say, which costs some CPU while you talk (none while it's quiet). For a dedicated, lighter detector, train an openWakeWord model and set `TARS_WAKEWORD_MODEL`.
 - **Voice on an AMD GPU**: Whisper's GPU mode needs NVIDIA CUDA, so it runs on the CPU there.
 - Conversation history is in memory for now. It resets when the backend restarts.
 - The Fish "LIST MY FISH MODELS" button calls Fish's model-listing API. If it errors, paste the ID from the model page URL instead.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
