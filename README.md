@@ -57,6 +57,25 @@ pip install piper-tts
 If Piper complains about flags, switch `PIPER_RAW_FLAG` / `PIPER_LENGTH_FLAG` in `.env`
 (older C++ builds use underscores: `--output_raw --length_scale`).
 
+**Windows, if `pip install piper-tts` fails** (onnxruntime has no build yet for very new Python versions),
+use the standalone Piper program instead. No Python is needed. In PowerShell:
+```powershell
+Invoke-WebRequest https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip -OutFile $env:TEMP\piper.zip
+Expand-Archive $env:TEMP\piper.zip C:\tars -Force          # -> C:\tars\piper\piper.exe
+New-Item -ItemType Directory -Force C:\tars\piper\voices
+$v = "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/high/en_US-ryan-high.onnx"
+Invoke-WebRequest $v -OutFile C:\tars\piper\voices\en_US-ryan-high.onnx
+Invoke-WebRequest "$v.json" -OutFile C:\tars\piper\voices\en_US-ryan-high.onnx.json
+```
+Then in `.env`:
+```
+PIPER_BIN=C:\tars\piper\piper.exe
+PIPER_MODEL=C:\tars\piper\voices\en_US-ryan-high.onnx
+PIPER_RAW_FLAG=--output_raw
+PIPER_LENGTH_FLAG=--length_scale
+```
+`piper/` is git-ignored, so the program and the voice files stay off GitHub.
+
 **Voice input (Phase 2):**
 ```bash
 pip install -r requirements-voice.txt
