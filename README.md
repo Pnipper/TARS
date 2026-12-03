@@ -16,14 +16,13 @@ and Fish Audio voice with offline Piper fallback. See **ARCHITECTURE.md** for th
 - **Plugin slots** for STT/wake word, Mail, Diagnostics (partly live), Home, Calendar and Bots.
 
 ## New in Phase 2: talk to TARS
-- **"Hey TARS, …"**: say the wake phrase and your question in one breath, or say "Hey TARS" and wait for `[LISTENING — GO AHEAD]`.
-- **Push-to-talk**: press **Ctrl+Shift+Space**, speak, and stop talking. Press it again to cancel. It also interrupts TARS if it's talking.
-- **Follow-up window**: after TARS answers a spoken question, you have a few seconds to reply without saying "Hey TARS" again.
-- **Spoken confirm/cancel**: when the confirmation overlay is open, say "confirm" or "cancel". Overlays that need a PIN still need it typed.
-- **Barge-in** (off by default): talk over TARS to interrupt it. Only turn this on with a headset, or TARS will hear itself.
-- **Fully offline**: speech is turned into text on your PC by Whisper. Audio is never uploaded.
-- **MIC kill-switch** (Ctrl+Shift+M) really closes the microphone, not just ignores it.
-- Settings live in **CONFIG → VOICE INPUT**: wake mode, wake words, mic, sensitivity, follow-up and barge-in.
+- **"Hey TARS, what's the weather?"** in one breath, or "Hey TARS", a pause, then your question.
+- **Ctrl+Shift+Space** to talk without the wake word. It also cuts TARS off if it's mid-sentence.
+- **Follow-up:** after TARS answers you out loud, you can reply for a few seconds without saying "Hey TARS".
+- **Say "confirm" or "cancel"** when a confirmation pops up. It never works on ones that need a PIN.
+- **Barge-in** (talk over TARS) is **off by default**. Turn it on only with a headset, or TARS will interrupt itself.
+- Everything runs on your PC. Whisper turns speech into text locally, and the MIC button really closes the mic.
+- The settings are in **CONFIG → VOICE INPUT**, including wake mode, mic choice, sensitivity and follow-up time.
 
 ## Setup
 
