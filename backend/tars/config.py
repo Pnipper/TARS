@@ -59,6 +59,13 @@ class Env:
     local_api_key: str = field(default_factory=lambda: _env("LOCAL_LLM_API_KEY", "local"))
     local_model: str = field(default_factory=lambda: _env("LOCAL_LLM_MODEL", "dolphin3"))
 
+    # Voice input (Phase 2)
+    stt_model: str = field(default_factory=lambda: _env("TARS_STT_MODEL", "small.en"))
+    stt_device: str = field(default_factory=lambda: _env("TARS_STT_DEVICE", "auto"))
+    stt_compute: str = field(default_factory=lambda: _env("TARS_STT_COMPUTE", "int8"))
+    wakeword_model: str = field(default_factory=lambda: _env("TARS_WAKEWORD_MODEL"))
+    vad_model: str = field(default_factory=lambda: _env("TARS_VAD_MODEL"))
+
     host: str = field(default_factory=lambda: _env("TARS_HOST", "127.0.0.1"))
     port: int = field(default_factory=lambda: int(_env("TARS_PORT", "8765")))
     session_token: str = field(default_factory=lambda: _env("TARS_SESSION_TOKEN"))
@@ -101,6 +108,22 @@ class Theme(BaseModel):
     density: Literal["compact", "comfortable"] = "comfortable"
 
 
+class VoiceInput(BaseModel):
+    """How TARS listens (Phase 2)."""
+    enabled: bool = True
+    # phrase: say "Hey TARS ..." (Whisper hears it) · model: openWakeWord file in .env
+    # ptt: only listen after the push-to-talk hotkey (Ctrl+Shift+Space)
+    wake_mode: Literal["phrase", "model", "ptt"] = "phrase"
+    wake_words: list[str] = Field(default_factory=lambda: ["tars"])
+    command_window_s: float = Field(6.0, ge=2.0, le=30.0)    # after the wake word / hotkey
+    follow_up_s: float = Field(6.0, ge=0.0, le=30.0)         # after a spoken reply; 0 = off
+    barge_in: bool = False                                    # talk over TARS (use a headset)
+    vad_threshold: float = Field(0.5, ge=0.1, le=0.95)
+    end_silence_ms: int = Field(700, ge=300, le=3000)
+    wake_threshold: float = Field(0.5, ge=0.1, le=0.95)
+    input_device: str = ""                                    # "" = system default
+
+
 def _default_voices() -> list[VoiceProfile]:
     return [
         VoiceProfile(id="tars-fish", name="TARS [FISH AUDIO]", engine="fish"),
@@ -118,6 +141,7 @@ class Settings(BaseModel):
     offline_voice_id: str = "tars-local"     # used whenever Fish can't/mustn't be used
     speak_replies: bool = True
     mic_muted: bool = False
+    voice_input: VoiceInput = Field(default_factory=VoiceInput)
     history_limit: int = Field(40, ge=4, le=400)
     enabled_plugins: list[str] = Field(
         default_factory=lambda: ["stt_wakeword", "email", "diagnostics", "home", "calendar", "bots"]

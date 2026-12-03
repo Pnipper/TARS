@@ -35,6 +35,13 @@ class Pipeline:
     def idle(self) -> None:
         self.set("STANDBY")
 
+    def listening(self, on: bool) -> None:
+        """Voice input is capturing a command. Never overrides THINKING/SPEAKING."""
+        if on and self.state in ("STANDBY", "MUTED"):
+            self.set("LISTENING")
+        elif not on and self.state == "LISTENING":
+            self.idle()
+
     def thinking(self, brain: Brain) -> None:
         self.set("THINKING", brain)
 

@@ -75,7 +75,9 @@ class Core:
             self.speech.say(text, private=self.settings.mode == "LOCAL")
             self.speech.end_turn()
         return PluginContext(env=self.env, hub=self.hub, confirm=self.confirm, settings=lambda: self.settings,
-                             say=say, data_dir=d, log=logging.getLogger(f"tars.plugin.{plugin_id}"))
+                             say=say, data_dir=d, log=logging.getLogger(f"tars.plugin.{plugin_id}"),
+                             submit_text=self.conversation.handle_text, stop_speech=self.conversation.stop,
+                             set_listening=self.pipeline.listening)
 
     # ── mutations ────────────────────────────────────────────
     def update_settings(self, patch: dict) -> Settings:

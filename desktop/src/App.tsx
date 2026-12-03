@@ -52,6 +52,7 @@ export default function App() {
       if (action === "brain.cycle" && s) setMode(NEXT_MODE[s.mode]);
       else if (action === "mic.toggle") toggleMic();
       else if (action === "speech.stop") socket.send("speech.stop");
+      else if (action === "ptt") socket.send("plugin.action", { plugin: "stt_wakeword", action: "ptt", payload: {} });
     });
     return () => { offW?.(); offH?.(); };
   }, [s, setMode, toggleMic]);

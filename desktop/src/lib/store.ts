@@ -14,6 +14,7 @@ export const initialState: AppState = {
   chat: [],
   notices: [],
   voiceEngine: null,
+  voice: { state: "idle", text: "" },
 };
 
 let noticeId = 0;
@@ -74,6 +75,8 @@ export function reducer(s: AppState, e: any): AppState {
     }
     case "voice.engine":
       return { ...s, voiceEngine: { engine: e.engine, voice: e.voice } };
+    case "voice.state":
+      return { ...s, voice: { state: e.state, text: e.text ?? "" } };
 
     case "chat.user":
       return { ...s, chat: pushChat(s.chat, { id: `${e.id}-user`, role: "user", text: e.text, ts: Date.now(),

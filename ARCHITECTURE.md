@@ -11,7 +11,7 @@
 | **Primary TTS** | **Fish Audio** `POST /v1/tts`, `format: pcm`, streamed | PCM chunks are piped straight to the player as they arrive. |
 | **Fallback TTS** | **Piper** (local ONNX) via CLI subprocess | Offline, fast, no GPU. The driver interface makes Kokoro a drop-in. |
 | **Brains** | One **OpenAI-compatible streaming client** for both | Cloud: OpenAI, OpenRouter, Anthropic (OpenAI-compatible endpoint), etc. Local: Ollama, LM Studio, llama.cpp-server. |
-| **STT (Phase 2)** | faster-whisper + silero-vad + openWakeWord | Fully offline, low CPU while idle. |
+| **STT (Phase 2)** | faster-whisper + silero-vad (ONNX) + optional openWakeWord | Fully offline. Whisper only runs on speech segments, so idle CPU stays near zero. |
 
 ## 2. System architecture
 
@@ -41,7 +41,7 @@
 ```
 
 ### Turn lifecycle
-1. Text arrives from the HUD input now, and from STT in Phase 2. **Any new input barges in**: the current turn is cancelled and audio flushed.
+1. Text arrives from the HUD input or from voice input (`source="voice"`). **Any new input barges in**: the current turn is cancelled and audio flushed.
 2. `commands.parse` handles control phrases (`go local`, `ask offline: …`, `stop`, `mute mic`, `set humor to 60`, voice switching) on the machine. They never reach a brain.
 3. `BrainRouter.plan()` picks the brain order and the `private` flag:
    * `LOCAL` mode or `ask offline:` → `[local]`, **private**
@@ -59,11 +59,24 @@
 * Secrets live only in `.env`. They are never written to `settings.json` and never sent to the HUD.
 * The WebSocket binds to `127.0.0.1`, rejects foreign browser origins and requires a per-launch session token when Electron starts the core.
 
+### Voice input (Phase 2)
+```
+mic (sounddevice, 16 kHz, 32 ms frames) ─► VAD (silero ONNX | energy) ─► segmenter
+   └─ dropped while TARS is SPEAKING (no barge-in) so TARS never hears itself
+segment ─► worth transcribing? (armed | confirm open | phrase mode) ─► faster-whisper (worker thread)
+   ├─ confirm overlay open + "confirm"/"cancel"  → ConfirmBroker.respond   (never PIN overlays)
+   ├─ armed (wake alone, wake model, PTT, follow-up, barge-in) → Conversation.handle_text(source="voice")
+   ├─ "Hey TARS <command>"                                    → Conversation.handle_text(source="voice")
+   └─ "Hey TARS" alone                                        → arm for command_window_s
+```
+The state machine (`voice/stt/engine.py`) has no hardware dependencies and is unit-tested with a scripted
+VAD and transcriber. In push-to-talk and wake-model modes, speech is not sent to Whisper unless TARS is armed.
+
 ### WebSocket protocol
 Client → core: `chat.send`, `speech.stop`, `brain.set`, `settings.patch`, `voice.upsert|delete|preview`,
 `confirm.respond`, `plugin.action`, `history.clear`, `fish.models`, `debug.confirm`.
 
-Core → client: `state` (full snapshot on connect), `settings`, `pipeline`, `net`, `telemetry`, `audio.level`,
+Core → client: `state` (full snapshot on connect), `settings`, `pipeline`, `net`, `telemetry`, `audio.level`, `voice.state`,
 `chat.user|start|delta|done|error|system|command`, `notice`, `voice.engine`, `confirm.request|resolved`,
 `plugin.card`, `plugin.result`, `result`.
 
@@ -108,6 +121,6 @@ tars/
 | Phase | Scope |
 |---|---|
 | **1 (done)** | HUD shell (FULL/HALF/COMPACT/MINI-BAR, pin, snap, persistence, 5 themes, dials, voice manager, confirm overlay), Dual-Brain Router with privacy isolation and failover, Fish streaming TTS + Piper fallback, voice FX, plugin contract, header telemetry, DIAG process view |
-| **2** | `stt_wakeword`: mic capture, silero-vad, openWakeWord "hey TARS", faster-whisper, push-to-talk hotkey (already registered: Ctrl+Shift+Space), follow-up window, VAD-triggered barge-in, spoken "confirm/cancel". Full DIAG (GPU, S.M.A.R.T., fans, logs, DNS). |
+| **2** | ✅ Voice input (`stt_wakeword`): mic capture, silero-vad, "Hey TARS" via Whisper or an openWakeWord model, faster-whisper, push-to-talk (Ctrl+Shift+Space), follow-up window, opt-in barge-in, spoken "confirm/cancel". ⏳ Still to do: full DIAG (GPU, S.M.A.R.T., fans, logs, DNS). |
 | **3** | Email (Gmail/Graph/IMAP), Calendar (Google/Outlook/CalDAV + encrypted cache + Up Next), Home (Home Assistant local WS + MQTT, PIN-gated security actions). LLM tool-calling loop in the router using `registry.all_tools()`. |
 | **4** | Little Bots: BotSpec/Runner/Supervisor, per-bot brain + permission allow-list, cron/event triggers, limits, HUD roster with PAUSE/STOP/DELETE. |

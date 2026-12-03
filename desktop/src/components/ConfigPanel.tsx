@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { socket } from "../lib/socket";
 import { THEMES } from "../lib/themes";
-import type { AppState, Personality, VoiceProfile } from "../lib/types";
+import type { AppState, Personality, VoiceInputSettings, VoiceProfile } from "../lib/types";
 
 const patch = (p: Record<string, unknown>) => socket.send("settings.patch", { patch: p });
 
@@ -157,6 +157,59 @@ function ThemeBlock({ state }: { state: AppState }) {
   );
 }
 
+function VoiceInputBlock({ state }: { state: AppState }) {
+  const vi = state.settings!.voice_input;
+  const set = (p: Partial<VoiceInputSettings>) => patch({ voice_input: p });
+  const plugin = state.plugins.find((p) => p.id === "stt_wakeword");
+  const [devices, setDevices] = useState<{ index: number; name: string; default: boolean }[] | null>(null);
+  const [words, setWords] = useState(vi.wake_words.join(", "));
+
+  const loadDevices = async () => {
+    const r = await socket.request<{ devices?: typeof devices; error?: string }>(
+      "plugin.action", { plugin: "stt_wakeword", action: "devices", payload: {} });
+    setDevices(r?.devices ?? []);
+  };
+
+  return (
+    <div className="cfg-block">
+      <div className="muted">STATUS: {plugin?.status ?? "—"} · PUSH-TO-TALK: CTRL+SHIFT+SPACE</div>
+      {plugin?.status === "NEEDS SETUP" &&
+        <div className="muted">Install the speech packages, then restart TARS:<br />
+          <code>pip install -r backend/requirements-voice.txt</code></div>}
+      <label className="check"><input type="checkbox" checked={vi.enabled}
+        onChange={(e) => set({ enabled: e.target.checked })} />VOICE INPUT ON</label>
+      <label className="field"><span>WAKE MODE</span>
+        <select value={vi.wake_mode} onChange={(e) => set({ wake_mode: e.target.value as VoiceInputSettings["wake_mode"] })}>
+          <option value="phrase">SAY “HEY TARS …”</option>
+          <option value="model">WAKE-WORD MODEL (.env)</option>
+          <option value="ptt">PUSH-TO-TALK ONLY</option>
+        </select></label>
+      <label className="field"><span>WAKE WORDS</span>
+        <input value={words} onChange={(e) => setWords(e.target.value)}
+               onBlur={() => set({ wake_words: words.split(",").map((w) => w.trim()).filter(Boolean) })} /></label>
+      <Slider label="FOLLOW-UP WINDOW" value={vi.follow_up_s} min={0} max={20} step={1}
+              fmt={(v) => (v ? `${v}s` : "OFF")} onChange={(v) => set({ follow_up_s: v })} />
+      <Slider label="COMMAND WINDOW" value={vi.command_window_s} min={2} max={20} step={1}
+              fmt={(v) => `${v}s`} onChange={(v) => set({ command_window_s: v })} />
+      <Slider label="MIC SENSITIVITY" value={Math.round((1 - vi.vad_threshold) * 100)} min={5} max={90} step={5}
+              fmt={(v) => `${v}%`} onChange={(v) => set({ vad_threshold: Math.round((1 - v / 100) * 100) / 100 })} />
+      <Slider label="END-OF-SPEECH PAUSE" value={vi.end_silence_ms} min={300} max={2000} step={100}
+              fmt={(v) => `${v}ms`} onChange={(v) => set({ end_silence_ms: v })} />
+      <label className="check"><input type="checkbox" checked={vi.barge_in}
+        onChange={(e) => set({ barge_in: e.target.checked })} />BARGE-IN: TALK OVER TARS (HEADSET ONLY)</label>
+      <label className="field"><span>MICROPHONE</span>
+        {devices
+          ? <select value={vi.input_device} onChange={(e) => set({ input_device: e.target.value })}>
+              <option value="">SYSTEM DEFAULT</option>
+              {devices.map((d) => <option key={d.index} value={d.name}>{d.name}{d.default ? " (default)" : ""}</option>)}
+            </select>
+          : <button className="btn" onClick={loadDevices}>{vi.input_device || "SYSTEM DEFAULT"} — CHANGE</button>}
+      </label>
+      <div className="muted">Speech is turned into text on this PC by Whisper. Audio never leaves the machine.</div>
+    </div>
+  );
+}
+
 export default function ConfigPanel({ state }: { state: AppState }) {
   const s = state.settings!;
   return (
@@ -166,6 +219,9 @@ export default function ConfigPanel({ state }: { state: AppState }) {
 
       <section className="panel span-2"><div className="panel-h"><span>VOICE PROFILES</span></div>
         <div className="panel-b"><VoiceEditor state={state} /></div></section>
+
+      <section className="panel"><div className="panel-h"><span>VOICE INPUT</span></div>
+        <div className="panel-b"><VoiceInputBlock state={state} /></div></section>
 
       <section className="panel span-2"><div className="panel-h"><span>THEME & SKIN</span></div>
         <div className="panel-b"><ThemeBlock state={state} /></div></section>

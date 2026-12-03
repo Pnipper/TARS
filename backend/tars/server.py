@@ -15,7 +15,7 @@ history.clear    {}
 fish.models      {req}
 debug.confirm    {}                         (shows a test overlay)
 
-Server → client events: state, settings, pipeline, net, telemetry, audio.level,
+Server → client events: state, settings, pipeline, net, telemetry, audio.level, voice.state,
 chat.user/start/delta/done/error/system/command, notice, voice.engine,
 confirm.request/resolved, plugin.card, plugin.result, result.
 
@@ -40,7 +40,7 @@ log = logging.getLogger("tars.server")
 ALLOWED_ORIGINS = {None, "null", "file://", "app://tars",
                    "http://localhost:5173", "http://127.0.0.1:5173"}
 PATCHABLE = {"theme", "personality", "speak_replies", "mic_muted", "active_voice_id",
-             "offline_voice_id", "history_limit", "mode"}
+             "offline_voice_id", "history_limit", "mode", "voice_input"}
 
 core = Core()
 

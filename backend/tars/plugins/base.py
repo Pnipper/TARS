@@ -54,6 +54,10 @@ class PluginContext:
     say: Callable[[str], None]               # speak a short line through the current voice
     data_dir: Any                            # pathlib.Path, plugin-private dir
     log: logging.Logger = field(default_factory=lambda: logging.getLogger("tars.plugin"))
+    # Voice input hooks (Phase 2). None when the core doesn't provide them.
+    submit_text: Callable[[str, str], Awaitable[None]] | None = None   # (text, source) → conversation
+    stop_speech: Callable[[], None] | None = None                       # barge-in
+    set_listening: Callable[[bool], None] | None = None                 # pipeline LISTENING on/off
 
     def card(self, plugin_id: str, **data: Any) -> None:
         """Push an update to this plugin's HUD panel."""

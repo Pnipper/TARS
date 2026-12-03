@@ -1,0 +1,9 @@
+# Phase 2 voice input (optional). TARS runs without these; voice input stays off.
+#   pip install -r backend/requirements-voice.txt
+#
+# The first start downloads the Whisper model (small.en is about 250 MB).
+faster-whisper>=1.0
+onnxruntime>=1.17
+
+# Optional: openWakeWord, only if you set TARS_WAKEWORD_MODEL in .env.
+# openwakeword>=0.6

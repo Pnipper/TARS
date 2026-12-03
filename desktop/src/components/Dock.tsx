@@ -45,13 +45,30 @@ export function CommandInput({ state, compact }: { state: AppState; compact?: bo
   );
 }
 
-export default function Dock({ state, tab, setTab }: { state: AppState; tab: Tab; setTab: (t: Tab) => void }) {
+const VOICE_LABEL: Record<string, string> = {
+  listening: "[LISTENING — GO AHEAD]",
+  capturing: "[HEARING YOU…]",
+  transcribing: "[PROCESSING SPEECH…]",
+  loading: "[LOADING SPEECH MODEL…]",
+};
+
+function transcriptText(state: AppState): string {
+  const v = state.voice;
+  if (state.settings?.mic_muted) return "[MIC MUTED]";
+  if (VOICE_LABEL[v.state]) return VOICE_LABEL[v.state];
+  if ((v.state === "error" || v.state === "off") && v.text) return `[${v.text.toUpperCase()}]`;
+  if (v.state === "heard" && v.text) return v.text;
   const lastUser = [...state.chat].reverse().find((m) => m.role === "user");
+  return lastUser?.text ?? "—";
+}
+
+export default function Dock({ state, tab, setTab }: { state: AppState; tab: Tab; setTab: (t: Tab) => void }) {
+  const live = ["listening", "capturing", "transcribing"].includes(state.voice.state) && !state.settings?.mic_muted;
   return (
     <footer className="dock">
-      <div className="transcript">
+      <div className={`transcript ${live ? "live" : ""}`}>
         <span className="k">TRANSCRIPT</span>
-        <span className="v">{state.settings?.mic_muted ? "[MIC MUTED]" : lastUser?.text ?? "—"}</span>
+        <span className="v">{transcriptText(state)}</span>
       </div>
       <CommandInput state={state} />
       <nav className="tabs">

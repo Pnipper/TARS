@@ -25,6 +25,22 @@ export interface ThemeSettings {
 
 export interface Personality { humor: number; honesty: number; verbosity: number }
 
+export interface VoiceInputSettings {
+  enabled: boolean;
+  wake_mode: "phrase" | "model" | "ptt";
+  wake_words: string[];
+  command_window_s: number;
+  follow_up_s: number;
+  barge_in: boolean;
+  vad_threshold: number;
+  end_silence_ms: number;
+  wake_threshold: number;
+  input_device: string;
+}
+
+// idle · listening (armed) · capturing · transcribing · heard · loading · off · error
+export interface VoiceState { state: string; text: string }
+
 export interface Settings {
   mode: BrainMode;
   theme: ThemeSettings;
@@ -34,6 +50,7 @@ export interface Settings {
   offline_voice_id: string;
   speak_replies: boolean;
   mic_muted: boolean;
+  voice_input: VoiceInputSettings;
   history_limit: number;
   enabled_plugins: string[];
 }
@@ -89,6 +106,7 @@ export interface AppState {
   chat: ChatMsg[];
   notices: Notice[];
   voiceEngine: { engine: string; voice: string } | null;
+  voice: VoiceState;
 }
 
 export interface TarsBridge {
