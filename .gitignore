@@ -5,3 +5,8 @@ backend/.venv/
 desktop/node_modules/
 desktop/dist/
 desktop/release/
+
+# Local-only files: never commit
+.env.*
+!.env.example
+piper/
