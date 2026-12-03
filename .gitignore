@@ -1,0 +1,7 @@
+.env
+.tars-data/
+**/__pycache__/
+backend/.venv/
+desktop/node_modules/
+desktop/dist/
+desktop/release/
