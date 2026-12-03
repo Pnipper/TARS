@@ -1,5 +1,7 @@
 # TARS: Phase 1 (Core Shell)
 
+![TARS HUD in FULL mode](docs/screenshot.png)
+
 A local-first desktop AI companion with an *Interstellar* aerospace HUD, a dual cloud/local brain,
 and Fish Audio voice with offline Piper fallback. See **ARCHITECTURE.md** for the stack, the design and the roadmap.
 
