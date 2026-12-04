@@ -14,7 +14,7 @@ interface Props {
 export const MODE_LABEL: Record<BrainMode, string> = {
   AUTO: "AUTO",
   ONLINE: "ONLINE // CLOUD",
-  LOCAL: "OFFLINE // LOCAL-UNCENSORED",
+  LOCAL: "OFFLINE // LOCAL-PRIVATE",
 };
 
 export function BrainPill({ mode, setMode, compact }: { mode: BrainMode; setMode: (m: BrainMode) => void; compact?: boolean }) {

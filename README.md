@@ -7,7 +7,7 @@ and Fish Audio voice with offline Piper fallback. See **ARCHITECTURE.md** for th
 
 ## What works in Phase 1
 - **HUD**: frameless, resizable window with **FULL / HALF / COMPACT / MINI-BAR** presets. Below 760 px wide it collapses to a single-card widget, and below 120 px tall to a one-row bar. Also: pin on top, edge snapping, and window size/position remembered between launches.
-- **Brain pill**: `AUTO` / `ONLINE // CLOUD` / `OFFLINE // LOCAL-UNCENSORED`. Switch by click, typed command or **Ctrl+Shift+B**. The accent flips between ice-cyan and amber.
+- **Brain pill**: `AUTO` / `ONLINE // CLOUD` / `OFFLINE // LOCAL-PRIVATE`. Switch by click, typed command or **Ctrl+Shift+B**. The accent flips between ice-cyan and amber.
 - **Dual-Brain Router**: cloud and local OpenAI-compatible endpoints, automatic failover, `ask offline: …` single-turn override, and **private turns that never reach the cloud**.
 - **Voice**: Fish Audio streaming PCM, spoken sentence by sentence while the model is still writing. Falls back to **Piper** automatically in LOCAL mode, when offline, or if Fish errors. Speed, pitch, volume and a radio/comms filter are adjustable per voice, with multiple voice profiles and previews.
 - **Personality dials**: humor, honesty and verbosity, injected live into both brains' system prompts.
@@ -30,7 +30,7 @@ and Fish Audio voice with offline Piper fallback. See **ARCHITECTURE.md** for th
 - Python **3.11+**, Node **20+**
 - A local model server. With **Ollama**:
   ```bash
-  ollama pull dolphin3          # or any uncensored/abliterated model you prefer
+  ollama pull dolphin3          # or any local model you prefer
   ```
   LM Studio and llama.cpp-server work too. Set `LOCAL_LLM_BASE_URL` / `LOCAL_LLM_MODEL` in `.env`.
 
